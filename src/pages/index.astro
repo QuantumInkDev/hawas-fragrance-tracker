@@ -1,0 +1,60 @@
+---
+import '../styles/global.css';
+import Masthead from '../components/Masthead.astro';
+import StatsStrip from '../components/StatsStrip.astro';
+import Toolbar from '../components/Toolbar.astro';
+import FragranceTable from '../components/FragranceTable.astro';
+import Dialogs from '../components/Dialogs.astro';
+import { icons } from '../lib/icons';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#eeebf3" />
+    <title>Hawas Collection</title>
+    <meta name="description" content="Unofficial tracker for the Rasasi Hawas line: ownership, wishlist, photos, prices, notes, community scent comparisons, and new releases. Saved only in your browser." />
+    <link rel="canonical" href={Astro.site} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={Astro.site} />
+    <meta property="og:title" content="Hawas Collection" />
+    <meta property="og:description" content="Every bottle in Rasasi’s Hawas line, drawn in its real glass color. Track the ones on your shelf." />
+    <meta property="og:image" content={new URL('/og.png', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A lit glass display case holding rows of Hawas bottles, some filled with color." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Hawas" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Readex+Pro:wght@300..700&family=Reem+Kufi:wght@500..700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="shell">
+      <Masthead />
+      <StatsStrip />
+      <Toolbar />
+      <FragranceTable />
+      <footer class="site-footer">
+        <p id="data-status">Saved only in this browser.</p>
+        <button class="btn" type="button" id="footer-backup"><span set:html={icons.download} />Back up now</button>
+        <details class="footer-help">
+          <summary>How your data is stored</summary>
+          <p>Your collection, including any photos you add, is stored only in this browser on this device. Nothing is uploaded, and there’s no account. Catalog updates read the official Rasasi store directly. This is an unofficial fan tool, not affiliated with Rasasi.</p>
+          <p>Browsers can delete site data, including when you clear browsing history. On iPhone and iPad, Safari deletes it after about 7 days without a visit unless you add the tracker to your Home Screen (Share → Add to Home Screen). Export a backup regularly. Use Import to restore all fragrance records on any device.</p>
+        </details>
+      </footer>
+    </main>
+    <Dialogs />
+    <script src="../scripts/app.ts"></script>
+  </body>
+</html>

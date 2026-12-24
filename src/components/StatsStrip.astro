@@ -1,0 +1,108 @@
+---
+// Filled in by the client script. Tracked and owned counts live in the shelf caption.
+---
+
+<section class="stats" aria-label="Collection summary" id="stats">
+  <div class="stat">
+    <span class="stat-label">Not owned</span>
+    <span class="stat-number" data-stat="remaining">–</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Spent so far</span>
+    <span class="stat-number money" data-stat="spent">–</span>
+    <span class="stat-note" data-stat="spent-note"></span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">Wishlist total</span>
+    <span class="stat-number money" data-stat="wishlistCost">–</span>
+    <span class="stat-note" data-stat="wishlistCost-note"></span>
+  </div>
+</section>
+
+<style>
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-bottom: 40px;
+  }
+  .stat {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    min-width: 0;
+    padding: 4px 28px;
+    border-left: 1px solid var(--hairline);
+  }
+  .stat:first-child {
+    border-left: 0;
+    padding-left: 6px;
+  }
+  .stat-label {
+    font-size: 14px;
+    color: var(--smoke);
+  }
+  .stat-number {
+    max-width: 100%;
+    font-family: var(--display);
+    font-size: 34px;
+    line-height: 1.15;
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .stat-note {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--caveat);
+    overflow-wrap: anywhere;
+  }
+  .stat-note:empty {
+    display: none;
+  }
+
+  /* Narrow: the count sits on the left, both money cells stack on the right, so full amounts fit. */
+  @media (min-width: 360px) and (max-width: 899px) {
+    .stats {
+      grid-template-columns: minmax(72px, 0.3fr) minmax(0, 1fr);
+      margin-bottom: 32px;
+    }
+    .stat {
+      padding: 10px 16px;
+    }
+    .stat:first-child {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+    }
+    .stat:nth-child(2) {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .stat:nth-child(3) {
+      grid-column: 2;
+      grid-row: 2;
+      border-top: 1px solid var(--hairline);
+    }
+    .stat-number {
+      font-size: 28px;
+    }
+  }
+  @media (max-width: 359px) {
+    .stats {
+      grid-template-columns: minmax(0, 1fr);
+      margin-bottom: 32px;
+    }
+    .stat,
+    .stat:first-child {
+      padding: 10px 0;
+      border-left: 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .stat:first-child {
+      border-top: 0;
+    }
+    .stat-number {
+      font-size: 28px;
+    }
+  }
+</style>

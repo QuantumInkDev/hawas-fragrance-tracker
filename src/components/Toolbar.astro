@@ -1,0 +1,325 @@
+---
+import { icons } from '../lib/icons';
+---
+
+<div class="storage-warning" id="storage-warning" hidden>
+  <p class="storage-alert" id="storage-alert" role="alert"></p>
+  <button class="btn" type="button" id="alert-backup"><span set:html={icons.download} />Download backup</button>
+</div>
+
+<section class="refresh-panel" id="refresh-panel" hidden aria-live="polite">
+  <div class="refresh-panel-head">
+    <strong id="refresh-panel-title"></strong>
+    <button class="icon-btn" type="button" id="refresh-panel-close" aria-label="Dismiss refresh results" set:html={icons.close} />
+  </div>
+  <div id="refresh-panel-body"></div>
+</section>
+
+<div class="collection-head">
+  <h2 id="collection-title">The collection</h2>
+  <div class="actions">
+    <button class="btn" type="button" id="add-btn" aria-label="Add fragrance"><span set:html={icons.plus} /><span class="btn-text" aria-hidden="true">Add fragrance</span></button>
+    <details class="menu" id="export-menu">
+      <summary class="btn btn-ghost" aria-label="Export"><span set:html={icons.download} /><span class="btn-text" aria-hidden="true">Export</span></summary>
+      <div class="menu-list">
+        <button type="button" data-export="json">Backup file (.json)<small>Everything, photos included, for restoring</small></button>
+        <button type="button" data-export="csv">Spreadsheet (.csv)<small>Opens in Excel, Numbers or Sheets</small></button>
+        <button type="button" data-export="owned">Copy owned list<small>Plain text, to paste anywhere</small></button>
+        <button type="button" data-export="wishlist">Copy wishlist<small>What you want, handy for gifts</small></button>
+        <button type="button" data-export="unowned">Copy not-owned list<small>Every fragrance you don’t have</small></button>
+      </div>
+    </details>
+    <button class="btn btn-ghost" type="button" id="import-btn" aria-label="Import"><span set:html={icons.upload} /><span class="btn-text" aria-hidden="true">Import</span></button>
+    <input type="file" id="import-file" accept="application/json,.json,text/csv,.csv" hidden />
+  </div>
+</div>
+
+<section class="backup-nudge" id="backup-nudge" hidden aria-labelledby="nudge-title">
+  <div>
+    <strong id="nudge-title">Back up your collection</strong>
+    <p>It lives only in this browser. A backup file lets you restore it if the browser’s data is cleared, or move it to another device.</p>
+  </div>
+  <div class="nudge-actions">
+    <button class="btn btn-ghost" type="button" id="nudge-later">Later</button>
+    <button class="btn" type="button" id="nudge-backup"><span set:html={icons.download} />Download backup</button>
+  </div>
+</section>
+
+<div class="toolbar">
+  <label class="search">
+    <span class="search-icon" set:html={icons.search} />
+    <span class="visually-hidden">Search fragrances</span>
+    <input id="search" class="field" type="search" placeholder="Search name or comparison" autocomplete="off" />
+  </label>
+
+  <div class="filters" role="radiogroup" aria-label="Show">
+    <button type="button" role="radio" data-filter="all" aria-checked="true">All</button>
+    <button type="button" role="radio" data-filter="owned" aria-checked="false" tabindex="-1">Owned</button>
+    <button type="button" role="radio" data-filter="wishlist" aria-checked="false" tabindex="-1">Wishlist</button>
+    <button type="button" role="radio" data-filter="unowned" aria-checked="false" tabindex="-1">Not owned</button>
+  </div>
+
+  <label class="sort-select">
+    <span class="visually-hidden">Sort by</span>
+    <select id="sort-select" class="field">
+      <option value="name:asc">Name A–Z</option>
+      <option value="name:desc">Name Z–A</option>
+      <option value="purchased:desc">Owned first</option>
+      <option value="comparison:asc">Smells like A–Z</option>
+      <option value="price:asc">Current price, low to high</option>
+      <option value="price:desc">Current price, high to low</option>
+      <option value="updated:desc">Recently updated</option>
+    </select>
+  </label>
+</div>
+
+<style is:global>
+  .collection-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .collection-head h2 {
+    font-family: var(--display);
+    font-size: 38px;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .actions {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .actions #add-btn {
+    border-color: var(--saffron);
+    background: var(--saffron);
+    font-weight: 550;
+  }
+  .actions #add-btn:hover {
+    background: #dc9a35;
+  }
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) auto minmax(200px, 0.4fr);
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .search {
+    position: relative;
+    min-width: 0;
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 13px;
+    display: flex;
+    width: 18px;
+    height: 18px;
+    color: var(--smoke);
+    pointer-events: none;
+  }
+  .search-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+  .search input {
+    padding-left: 42px;
+  }
+  .filters {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 11px;
+    background: #e2dcea;
+  }
+  .filters button {
+    min-height: 40px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--smoke);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .filters button:hover {
+    color: var(--ink);
+  }
+  .filters button[aria-checked='true'] {
+    background: var(--ink);
+    color: #fff;
+    font-weight: 450;
+  }
+
+  /* Export menu */
+  .menu summary {
+    list-style: none;
+  }
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .menu-list {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 20;
+    display: grid;
+    width: 290px;
+    max-width: calc(100vw - 2 * var(--gutter));
+    padding: 6px;
+    border-radius: var(--radius-m);
+    background: var(--porcelain);
+    box-shadow: 0 0 0 1px var(--hairline), var(--shadow-pop);
+  }
+  .menu-list button {
+    display: grid;
+    gap: 2px;
+    min-height: 52px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: transparent;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 450;
+    text-align: left;
+  }
+  .menu-list button:hover {
+    background: #efeaf5;
+  }
+  .menu-list small {
+    color: var(--smoke);
+    font-size: 13px;
+    font-weight: 350;
+  }
+
+  /* Warnings and panels */
+  .storage-warning {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin: 0 0 24px;
+    padding: 16px 18px;
+    border-radius: var(--radius-m);
+    background: #fbe9e7;
+    box-shadow: inset 4px 0 0 var(--danger);
+  }
+  .storage-alert {
+    flex: 1 1 320px;
+    min-width: 0;
+    color: #5c1510;
+    font-size: 15px;
+  }
+  .backup-nudge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border-radius: var(--radius-m);
+    background: #f6ecd9;
+    box-shadow: inset 4px 0 0 var(--saffron);
+    font-size: 15px;
+  }
+  .backup-nudge p {
+    margin-top: 2px;
+    max-width: 62ch;
+    color: #5a4520;
+  }
+  .nudge-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .refresh-panel {
+    margin: 0 0 24px;
+    padding: 8px 8px 16px 18px;
+    border-radius: var(--radius-m);
+    background: var(--porcelain);
+    box-shadow: inset 4px 0 0 var(--focus), 0 0 0 1px var(--hairline);
+    font-size: 15px;
+  }
+  .refresh-panel.error {
+    box-shadow: inset 4px 0 0 var(--danger), 0 0 0 1px var(--hairline);
+  }
+  .refresh-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  #refresh-panel-body ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+    color: var(--smoke);
+  }
+  #refresh-panel-body p {
+    margin: 6px 0 0;
+    color: var(--smoke);
+  }
+  #refresh-panel-body .err {
+    color: var(--danger);
+  }
+
+  @media (max-width: 1039px) {
+    .toolbar {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .sort-select {
+      grid-column: 1 / -1;
+      max-width: 280px;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .collection-head h2 {
+      font-size: 30px;
+    }
+    .actions {
+      position: static;
+    }
+    .collection-head {
+      position: relative;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .actions .btn {
+      width: 44px;
+      padding: 0;
+    }
+    .actions .btn-text {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .menu {
+      position: static;
+    }
+    .menu-list {
+      right: 0;
+    }
+    .toolbar {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .filters button {
+      flex: 1;
+      padding: 6px 8px;
+    }
+    .sort-select {
+      max-width: none;
+    }
+  }
+</style>

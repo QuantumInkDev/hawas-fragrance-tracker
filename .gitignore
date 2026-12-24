@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+/data/
+*.log
+.DS_Store
+.playwright-mcp/
+.serena/

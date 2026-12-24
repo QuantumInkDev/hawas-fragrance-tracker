@@ -1,0 +1,590 @@
+---
+const columns = [
+  { key: 'purchased', label: 'Owned' },
+  { key: 'name', label: 'Fragrance' },
+  { key: 'comparison', label: 'Smells like' },
+  { key: 'price', label: 'Current price (USD)' },
+] as const;
+---
+
+<div class="ledger">
+  <table class="ftable" id="ftable" role="table" aria-labelledby="collection-title" aria-describedby="result-count">
+    <thead role="rowgroup">
+      <tr role="row">
+        {
+          columns.map((c) => (
+            <th scope="col" role="columnheader" class={`col-${c.key}`} aria-sort={c.key === 'name' ? 'ascending' : undefined}>
+              <button type="button" class="sort-btn" data-sort={c.key}>
+                {c.label}
+                <span class="sort-arrow" aria-hidden="true" />
+              </button>
+            </th>
+          ))
+        }
+        <th scope="col" role="columnheader" class="col-more"><span class="visually-hidden">Details</span></th>
+      </tr>
+    </thead>
+    <!-- Rows are rendered by src/scripts/app.ts, one <tbody> per fragrance -->
+  </table>
+  <p class="empty" id="empty" hidden></p>
+  <div class="ledger-foot">
+    <p class="result-count" id="result-count"></p>
+    <p class="save-status" id="save-status" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<style is:global>
+  .ledger {
+    border-radius: var(--radius-l);
+    background: var(--porcelain);
+    box-shadow: 0 0 0 1px var(--hairline), 0 30px 60px -45px rgba(59, 29, 89, 0.4);
+    overflow: hidden;
+  }
+  .ftable {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .ftable thead th {
+    height: 52px;
+    padding: 0 10px;
+    border-bottom: 1px solid var(--hairline);
+    text-align: left;
+    font-size: 14px;
+    font-weight: 450;
+    color: var(--smoke);
+  }
+  .ftable thead th:first-child {
+    padding-left: 24px;
+  }
+  .col-purchased {
+    width: 124px;
+  }
+  .col-name {
+    width: 32%;
+  }
+  .col-price {
+    width: 170px;
+  }
+  .col-more {
+    width: 112px;
+  }
+  .sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+  }
+  .sort-btn:hover,
+  th[aria-sort] .sort-btn {
+    color: var(--ink);
+  }
+  .sort-arrow {
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    opacity: 0;
+  }
+  th[aria-sort='ascending'] .sort-arrow {
+    border-bottom: 5px solid var(--ink);
+    opacity: 1;
+  }
+  th[aria-sort='descending'] .sort-arrow {
+    border-top: 5px solid var(--ink);
+    opacity: 1;
+  }
+
+  /* Rows: each carries its bottle's glass color (--g1/--g2) */
+  .ftable tbody.frag > tr.main > td {
+    padding: 14px 10px;
+    border-bottom: 1px solid var(--hairline);
+    vertical-align: middle;
+  }
+  .ftable tbody.frag > tr.main > td:first-child {
+    padding-left: 24px;
+  }
+  .ftable tbody.frag > tr.main {
+    transition: background 300ms var(--ease);
+  }
+  .ftable tbody.frag > tr.main:hover {
+    background: #f3eff8;
+  }
+  .ftable tbody.frag.owned > tr.main {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--g1) 17%, transparent), color-mix(in srgb, var(--g1) 4%, transparent) 60%, transparent);
+  }
+  .ftable tbody.frag.open > tr.main > td {
+    border-bottom-color: transparent;
+  }
+  .ftable tbody.frag.fresh > tr.main {
+    animation: fresh 2.4s var(--ease);
+  }
+  @keyframes fresh {
+    0%,
+    30% {
+      background: #f6e3c2;
+    }
+  }
+
+  /* Owned */
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 15px;
+    color: var(--smoke);
+    cursor: pointer;
+  }
+  .check input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 1.5px solid var(--control);
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+    transition: background 140ms var(--ease), border-color 140ms var(--ease);
+  }
+  .check input::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 5px;
+    width: 10px;
+    height: 6px;
+    border-left: 2.5px solid var(--ink);
+    border-bottom: 2.5px solid var(--ink);
+    transform: rotate(-45deg) scale(0);
+    transition: transform 160ms var(--ease);
+  }
+  .check input:checked {
+    background: var(--saffron);
+    border-color: var(--saffron);
+  }
+  .check input:checked::after {
+    transform: rotate(-45deg) scale(1);
+  }
+  .check:has(input:checked) {
+    color: var(--ink);
+    font-weight: 450;
+  }
+
+  /* Fragrance: mini bottle + name */
+  .ident {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .ident .flacon {
+    --w: 26px;
+  }
+  .ident-text {
+    min-width: 0;
+  }
+  .name-btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-family: var(--display);
+    font-size: 19px;
+    line-height: 1.25;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .name-btn:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--control);
+    text-underline-offset: 4px;
+  }
+  .verify {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--smoke);
+  }
+
+  /* Smells like */
+  .cmp {
+    display: inline;
+    margin-right: 8px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .cmp-none {
+    color: var(--smoke);
+  }
+  .conf {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 99px;
+    background: #ece7f2;
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--smoke);
+    vertical-align: 1px;
+  }
+  .conf.disputed {
+    background: #f6ead3;
+    color: var(--caveat);
+  }
+
+  /* Price */
+  .price-label {
+    display: none;
+  }
+  .price-value {
+    display: block;
+    font-family: var(--display);
+    font-size: 19px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .price-value.none {
+    font-family: var(--ui);
+    font-size: 14px;
+    font-weight: 350;
+    color: var(--smoke);
+  }
+  .meta {
+    display: block;
+    font-size: 13px;
+    color: var(--smoke);
+  }
+  .meta:empty {
+    display: none;
+  }
+  .c-more {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .wish-btn svg {
+    width: 22px;
+    height: 22px;
+  }
+  .wish-btn[aria-pressed='true'] {
+    color: var(--saffron-deep);
+  }
+  .wish-btn[aria-pressed='true'] svg {
+    fill: var(--saffron);
+  }
+  .ftable tbody.frag > tr.main > td.c-more {
+    padding-right: 16px;
+  }
+  .more-btn svg {
+    transition: transform 180ms var(--ease);
+  }
+  .more-btn[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  /* Drawer */
+  .details > td {
+    padding: 0 20px 20px 24px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .drawer {
+    padding: 28px;
+    border-radius: var(--radius-m);
+    background: var(--pearl);
+    animation: drawer-in 180ms var(--ease);
+  }
+  @keyframes drawer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+  }
+  .drawer h3 {
+    margin-bottom: 16px;
+    font-family: var(--display);
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  .drawer .form-grid + .label,
+  .drawer .form-grid + .form-grid {
+    margin-top: 16px;
+  }
+  /* Your photo, or the drawn bottle until there is one */
+  .photo {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+  .photo-frame {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 124px;
+    height: 154px;
+    border-radius: var(--radius-m);
+    background: radial-gradient(70% 60% at 50% 20%, #fff, #e9e2f1);
+    box-shadow: 0 0 0 1px var(--hairline);
+    overflow: hidden;
+  }
+  .photo-frame .flacon {
+    --w: 62px;
+  }
+  .photo-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .drawer textarea.notes {
+    min-height: 92px;
+  }
+  .drawer-note {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--smoke);
+  }
+  .profile {
+    margin-top: 22px;
+  }
+  .profile h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 550;
+  }
+  .profile-text {
+    max-width: 62ch;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #3f3450;
+    white-space: pre-line;
+  }
+  .profile-text.muted {
+    color: var(--smoke);
+    font-style: italic;
+  }
+  .profile-text.clamped {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    overflow: hidden;
+  }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    text-decoration: underline;
+    text-decoration-color: var(--control);
+    text-underline-offset: 4px;
+  }
+  .source {
+    font-size: 13px;
+    color: var(--smoke);
+    overflow-wrap: anywhere;
+  }
+  .source a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .advanced {
+    margin-top: 12px;
+    border-top: 1px solid var(--hairline);
+  }
+  .advanced summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    width: fit-content;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  .advanced[open] > .label {
+    margin-bottom: 12px;
+  }
+  .drawer-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--hairline);
+  }
+  .amz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+  .amz-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .amz-link svg {
+    width: 14px;
+    height: 14px;
+  }
+  .amz-url-wrap {
+    flex-basis: 100%;
+  }
+  .drawer-meta {
+    font-size: 13px;
+    color: var(--smoke);
+  }
+  .drawer-delete {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+  }
+
+  .empty {
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--smoke);
+  }
+  .ledger-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 14px 24px;
+    font-size: 13px;
+    color: var(--smoke);
+  }
+
+  /* ---------- Below 900 px: each fragrance is a card ---------- */
+  @media (max-width: 899px) {
+    .ledger {
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .ftable,
+    .ftable tbody,
+    .ftable tr,
+    .ftable td {
+      display: block;
+      width: 100%;
+    }
+    .ftable thead {
+      display: none;
+    }
+    .ftable tbody.frag {
+      margin-bottom: 12px;
+      border-radius: var(--radius-m);
+      background: var(--porcelain);
+      box-shadow: 0 0 0 1px var(--hairline);
+      overflow: hidden;
+    }
+    .ftable tbody.frag > tr.main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      padding: 14px 10px 12px 16px;
+    }
+    .ftable tbody.frag > tr.main > td,
+    .ftable tbody.frag > tr.main > td:first-child {
+      padding: 0;
+      border: 0;
+    }
+    .ftable td.c-name {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .ftable td.c-more {
+      grid-column: 2;
+      grid-row: 1;
+      width: auto;
+      align-self: start;
+    }
+    .ftable tbody.frag > tr.main > td.c-more {
+      padding: 0;
+    }
+    .ftable td.c-cmp {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding-left: 40px;
+    }
+    .ftable td.c-own {
+      grid-column: 1;
+      grid-row: 3;
+      width: auto;
+    }
+    .ftable td.c-price {
+      grid-column: 1 / -1;
+      grid-row: 3;
+      justify-self: end;
+      align-self: center;
+      width: auto;
+      max-width: 60%;
+      padding-right: 6px;
+      text-align: right;
+    }
+    .price-label {
+      display: block;
+      font-size: 13px;
+      color: var(--smoke);
+    }
+    .ident .flacon {
+      --w: 24px;
+    }
+    .details > td {
+      padding: 0 10px 10px;
+      border: 0;
+    }
+    .drawer {
+      padding: 18px 16px;
+    }
+    .drawer-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+    .ledger-foot {
+      padding: 6px 4px;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .drawer .form-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ftable td.c-cmp {
+      padding-left: 0;
+    }
+  }
+</style>

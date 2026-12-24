@@ -1,0 +1,63 @@
+---
+---
+
+<dialog id="add-dialog" aria-labelledby="add-title">
+  <form method="dialog" class="dialog-body" id="add-form" novalidate>
+    <h2 id="add-title">Add a fragrance</h2>
+    <p>Add a Hawas release the catalog hasn’t found yet.</p>
+    <div class="form-grid">
+      <label class="label span-2">Name
+        <input class="field" name="name" required maxlength="120" placeholder="Hawas …" autocomplete="off" aria-describedby="add-error" />
+      </label>
+      <label class="label span-2">Smells like
+        <input class="field" name="comparison_fragrance" maxlength="300" placeholder="e.g. Rabanne Invictus Aqua" />
+      </label>
+      <label class="label">Comparison confidence
+        <select class="field" name="comparison_confidence">
+          <option value="unconfirmed">Unconfirmed</option>
+          <option value="community">Widely cited</option>
+          <option value="disputed">Disputed</option>
+          <option value="none">No comparison</option>
+        </select>
+      </label>
+      <label class="label">Current price (USD)
+        <input class="field" name="price" inputmode="decimal" placeholder="Optional" />
+      </label>
+    </div>
+    <details class="dialog-optional">
+      <summary>More details (optional)</summary>
+      <div class="form-grid">
+        <label class="label span-2">Amazon product link
+          <input class="field" name="amazon_url" type="url" placeholder="https://www.amazon.com/dp/…" />
+        </label>
+        <label class="label span-2">Catalog description
+          <textarea class="field" name="scent_profile" rows="2" maxlength="4000"></textarea>
+        </label>
+        <label class="label span-2">My notes
+          <textarea class="field" name="notes" rows="2" maxlength="5000"></textarea>
+        </label>
+      </div>
+    </details>
+    <p class="form-error" id="add-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" value="cancel" formnovalidate type="submit">Cancel</button>
+      <button class="btn btn-primary" id="add-submit" type="button">Add fragrance</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <form method="dialog" class="dialog-body">
+    <h2 id="import-title">Import</h2>
+    <p id="import-summary"></p>
+    <p><strong>Merge</strong> updates matching fragrances from the file and keeps the rest. <strong>Replace everything</strong> makes your collection match the file and removes anything not in it. Either action can be undone right after import.</p>
+    <p class="form-error" id="import-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="btn btn-danger" type="button" data-import-mode="replace">Replace everything</button>
+      <button class="btn btn-ghost" value="cancel" type="submit">Cancel</button>
+      <button class="btn btn-primary" type="button" data-import-mode="merge">Merge</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>

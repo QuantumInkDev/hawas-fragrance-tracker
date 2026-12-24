@@ -1,0 +1,242 @@
+---
+import { icons } from '../lib/icons';
+---
+
+<header class="masthead">
+  <div class="brand-row">
+    <h1 class="wordmark">Hawas <span class="arabic" lang="ar" aria-hidden="true">هوس</span></h1>
+    <div class="refresh-box">
+      <button class="btn" id="refresh-btn" type="button" aria-describedby="refresh-status">
+        <span class="refresh-icon" set:html={icons.refresh} />
+        <span>Refresh catalog</span>
+      </button>
+      <p class="refresh-status" id="refresh-status" role="status" aria-live="polite">&nbsp;</p>
+    </div>
+  </div>
+  <p class="subtitle">Rasasi’s Hawas line, and how much of it is on your shelf.</p>
+
+  <figure class="case" aria-labelledby="shelf-caption">
+    <div class="case-panel">
+      <div class="bottles" id="shelf" aria-hidden="true"></div>
+    </div>
+    <figcaption class="case-foot">
+      <span id="shelf-caption" class="shelf-caption"><strong id="shelf-owned" data-stat="purchased">0</strong> of <span id="shelf-total" data-stat="tracked">0</span> on your shelf</span>
+      <span class="shelf-hover" id="shelf-hover" aria-hidden="true"></span>
+    </figcaption>
+  </figure>
+</header>
+
+<style is:global>
+  .masthead {
+    margin-bottom: 36px;
+  }
+  .brand-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 0.18em;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(min(72px, 18.6vw), 11vw, 148px);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  .wordmark .arabic {
+    font-family: var(--arabic);
+    font-weight: 700;
+    font-size: 0.82em;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--saffron);
+    transform: translateY(0.06em);
+  }
+  .subtitle {
+    margin-top: 14px;
+    max-width: 44ch;
+    font-size: 18px;
+    color: var(--smoke);
+  }
+  .refresh-box {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+    padding-bottom: 10px;
+  }
+  .refresh-status {
+    max-width: 32ch;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: right;
+    color: var(--smoke);
+  }
+  .refresh-status.error {
+    color: var(--danger);
+  }
+  .refresh-icon {
+    display: inline-flex;
+  }
+
+  /* The lit display case: an arched niche, backlit, with glass shelves. */
+  .case {
+    --cols: 13;
+    --bw: 64px;
+    --tier: calc(var(--bw) * 1.62 + 34px);
+    margin: 28px 0 0;
+  }
+  .case-panel {
+    position: relative;
+    padding: clamp(36px, 6vw, 72px) clamp(12px, 4vw, 56px) 18px;
+    border-radius: clamp(56px, 11vw, 150px) clamp(56px, 11vw, 150px) var(--radius-l) var(--radius-l);
+    background:
+      radial-gradient(55% 60% at 50% 0%, #ffffff 0%, rgba(255, 255, 255, 0) 100%),
+      radial-gradient(90% 80% at 50% 110%, rgba(209, 138, 31, 0.1), transparent 70%),
+      linear-gradient(180deg, #f8f5fb 0%, #e6dfee 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+      inset 0 0 0 9px rgba(255, 255, 255, 0.35),
+      0 1px 0 1px #d6cde2,
+      0 40px 70px -40px rgba(59, 29, 89, 0.45);
+  }
+  .bottles {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    grid-auto-rows: var(--tier);
+    align-items: end;
+    justify-items: center;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(var(--tier) - 10px),
+      rgba(255, 255, 255, 0.95) calc(var(--tier) - 10px) calc(var(--tier) - 9px),
+      rgba(184, 170, 206, 0.55) calc(var(--tier) - 9px) calc(var(--tier) - 3px),
+      rgba(96, 70, 130, 0.14) calc(var(--tier) - 3px) var(--tier)
+    );
+  }
+  .shelf-slot {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    margin-bottom: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transition: transform 220ms var(--ease);
+  }
+  .shelf-slot .flacon {
+    --w: var(--bw);
+  }
+  .shelf-slot:hover,
+  .shelf-slot.hovered {
+    transform: translateY(-5px);
+  }
+  /* A saffron heart hangs on wishlist bottles. */
+  .wish-tag {
+    position: absolute;
+    right: -7%;
+    bottom: 52%;
+    display: none;
+    width: calc(var(--bw) * 0.42);
+    height: calc(var(--bw) * 0.42);
+    color: var(--saffron);
+  }
+  .wish-tag svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+    stroke: #fff;
+    stroke-width: 2.4;
+    paint-order: stroke;
+  }
+  .shelf-slot.wished .wish-tag {
+    display: block;
+  }
+  .case-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin-top: 18px;
+    padding: 0 6px;
+  }
+  .shelf-caption {
+    font-family: var(--display);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--smoke);
+  }
+  .shelf-caption strong {
+    margin-right: 0.12em;
+  }
+  .shelf-caption #shelf-total {
+    margin: 0 0.12em;
+  }
+  .shelf-caption strong,
+  .shelf-caption #shelf-total {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .shelf-hover {
+    min-height: 1.5em;
+    font-size: 15px;
+    color: var(--smoke);
+  }
+  .shelf-hover strong {
+    color: var(--ink);
+  }
+
+  @media (max-width: 1099px) {
+    .case {
+      --cols: 10;
+      --bw: 54px;
+    }
+  }
+  @media (max-width: 699px) {
+    .case {
+      --cols: 7;
+      --bw: 38px;
+      --tier: calc(var(--bw) * 1.62 + 22px);
+    }
+    .shelf-slot {
+      margin-bottom: 9px;
+    }
+    .brand-row {
+      align-items: flex-start;
+    }
+    .refresh-box {
+      justify-items: start;
+      padding-bottom: 0;
+    }
+    .refresh-status {
+      text-align: left;
+    }
+    .subtitle {
+      font-size: 16px;
+    }
+    .case-foot {
+      flex-direction: column;
+      gap: 2px;
+    }
+    .shelf-caption {
+      font-size: 18px;
+    }
+    .shelf-caption strong,
+    .shelf-caption #shelf-total {
+      font-size: 32px;
+    }
+  }
+  @media (max-width: 359px) {
+    .case {
+      --cols: 6;
+      --bw: 32px;
+    }
+  }
+</style>
